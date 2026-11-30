@@ -3,6 +3,7 @@ FLAGS
       --smol=<value>                    Smol/fast model for lightweight tasks (or PI_SMOL_MODEL env)
       --slow=<value>                    Slow/reasoning model for thorough analysis (or PI_SLOW_MODEL env)
       --plan=<value>                    Plan model for architectural planning (or PI_PLAN_MODEL env)
+      --preset=<value>                  Start on a saved model preset (its role models and default thinking level)
       --goal=<value>                    Start fresh in goal mode (interactive only; bypasses autoResume; no positional prompt, startup plan mode, or explicit resume)
       --prewalk                         Switch from the active model to a fast/cheap model at the first edit/write after the plan's todo list exists (default off; see prewalk.enabled)
       --no-prewalk                      Disable prewalk, including prewalk.auto, even if prewalk.enabled is set
@@ -12,13 +13,13 @@ FLAGS
       --provider=<value>                Provider to use (legacy; prefer --model)
       --api-key=<value>                 API key (defaults to env vars)
       --system-prompt=<value>           System prompt (default: coding assistant prompt)
-      --system-prompt-template=<value>  Handlebars system prompt template (mutually exclusive with --system-prompt)
+      --system-prompt-template=<value>  System prompt template (mutually exclusive with --system-prompt)
       --append-system-prompt=<value>    Append text or file contents to the system prompt
       --allow-home                      Allow starting in ~ without auto-switching to a temp dir
       --profile=<value>                 Use an isolated profile for auth, sessions, settings, and caches
       --alias=<value>                   Create a shell shortcut for the selected profile and exit
       --cwd=<value>                     Directory to start in (overrides the launch cwd)
-      --mode=<value>                    Output mode: text (default), json, rpc, or rpc-ui
+      --mode=<value>                    Output mode: text (default), json, rpc, acp, or rpc-ui
       --config=<value>                  Load an extra config.yml-style overlay for this run (repeatable)
       --add-dir=<value>                 Add a workspace directory beyond the working directory (repeatable)
   -p, --print                           Non-interactive mode: process prompt and exit
@@ -30,7 +31,7 @@ FLAGS
       --session-dir=<value>             Directory for session storage and lookup
       --no-session                      Don't save session (ephemeral)
       --models=<value>                  Comma-separated model patterns for Ctrl+P cycling
-      --no-tools                        Disable all built-in tools
+      --no-tools                        Allow only the built-in tools named in --tools; load no MCP, LSP, extensions, custom tools or memory
       --no-judge                        Restrict judge calls to the active model's provider
       --no-spotlight                    Restrict Spotlight calls to the active model's provider
       --offline                         Restrict auxiliary services to the active model's provider (not a network firewall)
@@ -41,7 +42,7 @@ FLAGS
       --service-tier=<value>            OpenAI service tier for this session (none omits service_tier)
       --hide-thinking                   Hide thinking blocks in TUI output (display only, does not disable model thinking)
       --advisor                         Enable the advisor runtime (passively reviews each turn and injects notes)
-      --wait-async                      Print mode: before exiting, wait for this run's background jobs and wake the session with each result (async.printWake); no time limit unless --max-time is set
+      --wait-async                      Print mode: before exiting, wait for this run's background jobs and wake the session with each result, even when async.printWake is off; no time limit unless --max-time is set
       --external-thinking               Use a private scratchpad while disabling supported GPT, Claude, and Gemini reasoning (at your own risk: providers have flagged this request shape as abuse)
       --hook=<value>                    Load a hook/extension file (can be used multiple times)
   -e, --extension=<value>               Load an extension file (can be used multiple times)
@@ -52,9 +53,10 @@ FLAGS
       --no-context-files                Disable context files (AGENTS.md, CLAUDE.md, ...)
       --export=<value>                  Export session file to HTML and exit
       --no-title                        Disable title auto-generation
-      --spinner-interval=<value>        Milliseconds between spinner frames (default 80; 0 = static). Overrides tui.spinnerInterval and PI_SPINNER_INTERVAL for this run
+      --spinner-interval=<value>        Milliseconds between spinner frames (default 80, terminal title 250; 0 = static). Overrides tui.spinnerInterval and PI_SPINNER_INTERVAL for this run
       --max-fps=<value>                 Repaint ceiling in frames per second (default 30; 1-120); keystroke echo keeps 30 fps. Overrides tui.maxFps and PI_MAX_FPS for this run
       --motion=<value>                  Animation preset: full (default), reduced (250 ms spinners, no shimmer or blink), or none (static). Overrides tui.motion and PI_MOTION for this run
+      --prepaint=<value>                Draw the composer before startup finishes: on (default; skipped when other flags or a --config overlay would change that frame), off, or force
       --no-ui                           With --mode rpc or rpc-ui: run extensions headless (rpc-ui tool UI remains enabled)
       --print-thoughts                  Include thinking blocks in print mode text output
       --max-time=<value>                Stop the session after this duration (e.g., 600, 10m, 1h)

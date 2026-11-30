@@ -1,4 +1,9 @@
 {
+  "act.enabled": {
+    "description": "Enable tab.act/tab.expect in browser use and win.act/win.expect in computer use: the judge model role picks the element an intent names, or checks the screen. Auto enables them when the first usable judge is native",
+    "type": "enum",
+    "value": "auto"
+  },
   "advisor.continueSeverity": {
     "description": "Minimum severity of an advisor note that wakes the agent after it finished with a final answer. Lower-severity notes stay as a card at the end of the transcript and reach the agent with your next message.",
     "type": "enum",
@@ -80,9 +85,9 @@
     "value": 100
   },
   "async.printWake": {
-    "description": "In print mode (-p, --mode json), keep running after the last prompt while this run's background jobs are active, and start another turn in the same session with each job's result; exits once no job or result is pending. Off: print mode exits after its prompts and cancels running jobs",
+    "description": "In print mode (-p, --mode json), keep running after the last prompt while this run's background jobs are active, and start another turn in the same session with each job's result; exits once no job or result is pending. Off: print mode exits after its prompts and cancels running jobs, and slow bash/eval calls are not auto-backgrounded",
     "type": "boolean",
-    "value": false
+    "value": true
   },
   "async.widgets": {
     "description": "Draw a live widget for each running background job (charts, bars, status grids derived from its output) in the wait card, the jobs pill and the jobs sheet, and caption long shell commands with one line on what they do. The `widget` model role (default: `smol`) writes one spec and at most one caption per job; updates need no further model calls",
@@ -101,6 +106,10 @@
   "auth.broker.url": {
     "description": "",
     "type": "string"
+  },
+  "auth.encrypt": {
+    "description": "",
+    "type": "boolean"
   },
   "auth.unpausedProviders": {
     "description": "Turn providers we paused back on: login, token refresh and stored credentials work again. Each pause names the account risk you accept. Project settings cannot set this",
@@ -153,12 +162,12 @@
     "value": 60000
   },
   "bash.direnv": {
-    "description": "Auto-load a repo's direnv/devenv `.envrc` into the bash session so devenv tools and env vars are present without manual `direnv exec`. Honors direnv's allow list: an `.envrc` you haven't `direnv allow`ed is never executed",
+    "description": "Load project environment variables with the embedded direnv builtin, honoring direnv's allow and deny rules",
     "type": "enum",
     "value": "auto"
   },
   "bash.direnvLoadTimeoutMs": {
-    "description": "Max wait for the first `direnv export` (a cold devenv shell can be slow); on timeout the session runs without the direnv env",
+    "description": "Max wait for embedded .envrc evaluation (a cold devenv shell can be slow); on timeout the session runs without its exports",
     "type": "number",
     "value": 30000
   },
@@ -168,7 +177,7 @@
     "value": true
   },
   "bash.gitGuard": {
-    "description": "Refuse git commands that discard or move shared work in a repository's main checkout: stash, reset --hard or to another commit, and checkout/switch/restore outside a merge or rebase conflict. In a linked worktree they run, saving uncommitted changes they discard first",
+    "description": "Refuse git commands that discard or move shared work in a repository's main checkout: stash, reset --hard or to another commit, rebase/merge/pull/cherry-pick/revert (except continuing or aborting an active one), commit --amend, non-dry-run clean, and checkout/switch/restore outside a merge or rebase conflict. In a non-bare linked worktree they run, saving uncommitted changes discarded by reset/checkout/switch/restore first",
     "type": "boolean",
     "value": false
   },
@@ -176,6 +185,11 @@
     "description": "Ordered bash command approval rules. Each item has match and approval fields; only '*' wildcards are supported.",
     "type": "array",
     "value": []
+  },
+  "bash.reapBackground": {
+    "description": "Remind the agent about processes its bash calls left running (`cmd &`, `nohup`) when it stops, and kill the `&` ones at session end unless registered as services; off in non-interactive runs (print, RPC, ACP)",
+    "type": "boolean",
+    "value": true
   },
   "bashInterceptor.enabled": {
     "description": "Block shell commands that have dedicated tools",
@@ -208,7 +222,7 @@
       },
       {
         "message": "Use the `edit` tool instead of perl -i. It provides diff preview and fuzzy matching.",
-        "pattern": "^\\s*perl\\s+.*-[pn]?i",
+        "pattern": "^[ \\t]*perl[ \\t]+(?:-(?=[^ \\t\\r\\n-])(?:[0-7acfglnpSstTuUwWX]|d(?!t?[:=])|V(?!:))*(?:[eEImM](?:(?:[^ \\t\\r\\n;|&<>()'\"\\\\]|\\\\[^\\n]|'[^']*'|\"(?:[^\"\\\\]|\\\\[\\s\\S])*\")+|[ \\t]+(?!#)(?:[^ \\t\\r\\n;|&<>()'\"\\\\]|\\\\[^\\n]|'[^']*'|\"(?:[^\"\\\\]|\\\\[\\s\\S])*\")+)|(?:[CDFx]|dt?[:=]|V:)(?:(?:[^ \\t\\r\\n;|&<>()'\"\\\\]|\\\\[^\\n]|'[^']*'|\"(?:[^\"\\\\]|\\\\[\\s\\S])*\")+)?)?[ \\t]+)*-(?:[0-7acfglnpSstTuUwWX]|d(?!t?[:=])|V(?!:))*i",
         "tool": "edit"
       },
       {
@@ -273,7 +287,7 @@
     "value": true
   },
   "browser.freezeOnTurnEnd": {
-    "description": "Freeze OMP-owned headless Chromium tabs when a turn settles so animated pages stop burning CPU/GPU while idle (WebKit tabs draw nothing unless asked). Tabs unfreeze automatically on next use; pass persist:true on open to opt a tab out.",
+    "description": "Freeze OMP-owned headless Chromium tabs when a turn settles so animated pages stop burning CPU/GPU while idle. WebKit tabs are not frozen: their pages keep animating until closed or reaped by browser.idleCloseSec. Tabs unfreeze automatically on next use; pass persist:true on open to opt a tab out.",
     "type": "boolean",
     "value": true
   },
@@ -364,6 +378,11 @@
     "type": "enum",
     "value": "unset"
   },
+  "codexResets.expirySalvage": {
+    "description": "Spend saved Codex resets that are about to expire, even when no chat window is exhausted (a full reset forfeits any remaining weekly headroom and restarts the window). Off: auto-redeem only restores an exhausted, blocked account, and expiring credits are left to lapse, including the 5-minute last chance.",
+    "type": "boolean",
+    "value": true
+  },
   "codexResets.keepCredits": {
     "description": "Never auto-spend below this many saved resets (0 = the last credit may be spent automatically). Credits about to expire are exempt — a reserved credit that expires preserves nothing.",
     "type": "number",
@@ -409,20 +428,10 @@
     "type": "boolean",
     "value": true
   },
-  "commands.enableClaudeUser": {
-    "description": "Load commands from ~/.claude/commands/",
-    "type": "boolean",
-    "value": false
-  },
   "commands.enableOpencodeProject": {
     "description": "Load commands from .opencode/commands/",
     "type": "boolean",
     "value": true
-  },
-  "commands.enableOpencodeUser": {
-    "description": "Load commands from ~/.config/opencode/commands/",
-    "type": "boolean",
-    "value": false
   },
   "commit.cacheEnabled": {
     "description": "",
@@ -489,6 +498,11 @@
     "type": "boolean",
     "value": false
   },
+  "compaction.handoffTimeoutSeconds": {
+    "description": "Seconds a handoff document may take to generate before it fails and automatic compaction tries the next method; 0 disables the limit",
+    "type": "number",
+    "value": 0
+  },
   "compaction.idleEnabled": {
     "description": "Compact context while idle when token count exceeds threshold",
     "type": "boolean",
@@ -548,6 +562,10 @@
     "description": "",
     "type": "number"
   },
+  "compaction.summaryMaxTokens": {
+    "description": "",
+    "type": "number"
+  },
   "compaction.supersedeReads": {
     "description": "Prune older read results when the same file is read again (cache-aware, runs every turn)",
     "type": "boolean",
@@ -569,7 +587,7 @@
     "value": 64000
   },
   "completion.notify": {
-    "description": "Notify when the agent finishes a turn",
+    "description": "Notify when the agent finishes a turn or a plan is ready for approval",
     "type": "enum",
     "value": "on"
   },
@@ -582,6 +600,11 @@
     "description": "After a completed turn, ask the active model to predict your next message and show it as ghost text in the empty composer; ⇥ or → inserts it without sending. Extra usage: every completed turn sends one more billed request over the whole conversation (counted in /stats)",
     "type": "boolean",
     "value": true
+  },
+  "composer.providerIcon": {
+    "description": "In the native composer bar, lead the model name with the provider's icon: the one set in the /model hub (`providerIcons` in models.yml), else Tern's logo for it.",
+    "type": "boolean",
+    "value": false
   },
   "composer.recallClearedDrafts": {
     "description": "Keep drafts cleared with Ctrl+C in local ↑/↓ history until exit; disabling affects future clears",
@@ -711,11 +734,6 @@
     "type": "boolean",
     "value": true
   },
-  "display.hideToolActivity": {
-    "description": "Hide model-initiated tool calls and results from the transcript",
-    "type": "boolean",
-    "value": false
-  },
   "display.pinnedAgents": {
     "description": "Pinned live-agent jump list above the editor (off hides it; collapsed shows a few rows with an expander; full lists all)",
     "type": "enum",
@@ -750,6 +768,11 @@
     "description": "Show each pinned subagent's current (or most recent) tool call beneath its row",
     "type": "boolean",
     "value": false
+  },
+  "display.toolActivity": {
+    "description": "How model-initiated tool calls show in the transcript (concise draws one status row per call; the tool-output toggle opens the full card)",
+    "type": "enum",
+    "value": "detailed"
   },
   "doubleEscapeAction": {
     "description": "What pressing ⎋ twice with an empty editor does: open the transcript rewind selector, open the session tree, or nothing",
@@ -820,11 +843,6 @@
     "type": "array",
     "value": []
   },
-  "enabledProviders": {
-    "description": "",
-    "type": "array",
-    "value": []
-  },
   "encourageEdits": {
     "description": "Require the edit tool for file edits and forbid sed/perl/python edits",
     "type": "boolean",
@@ -863,7 +881,7 @@
   "eval.tools.enabled": {
     "description": "Let eval cells define tools (@tool in Python, tool(fn) in JS) that task, agent(), and workpool() subagents can call",
     "type": "boolean",
-    "value": true
+    "value": false
   },
   "eval.workpool.freshAgents": {
     "description": "Spawn a new subagent for every workpool item instead of reusing workers or batching queued items",
@@ -938,6 +956,11 @@
   "find.hitThreshold": {
     "description": "",
     "type": "number"
+  },
+  "find.timeoutMs": {
+    "description": "Wall-clock budget for one find tool call, in milliseconds (1000 to 600000). Raise it for a slow or serial judge; on expiry find returns the hits verified so far",
+    "type": "number",
+    "value": 20000
   },
   "find.verifyModel": {
     "description": "Model selector (e.g. openrouter/liquid/d1-ultra) tried first for find's passage verification, before the judge role; filename and sketch ranking stay on the judge role. Unset: the judge role verifies too",
@@ -1033,28 +1056,38 @@
     "type": "string",
     "value": ""
   },
+  "git.childRepoDiscovery": {
+    "description": "Outside a repository, scan direct child directories and adopt a single child checkout for the status line, git/PR lookup, and prompt context.",
+    "type": "boolean",
+    "value": true
+  },
   "git.enabled": {
     "description": "Show git branch, status, and PR information in the TUI and watch repository metadata.",
     "type": "boolean",
     "value": true
   },
   "github.cache.enabled": {
-    "description": "Cache rendered issue/PR view output in ~/.omp/cache/github-cache.db so repeated reads are free",
+    "description": "Cache forge overviews and diffs in ~/.omp/cache/github-cache.db",
     "type": "boolean",
     "value": true
   },
   "github.cache.hardTtlSec": {
-    "description": "Past the soft TTL the cached row is returned and refreshed in the background; past the hard TTL it is dropped (seconds; default 7 days)",
+    "description": "Maximum age of cached forge rows and retained diff snapshots (seconds; default 7 days)",
     "type": "number",
     "value": 604800
   },
   "github.cache.softTtlSec": {
-    "description": "Within this window, cached issue/PR view rows are returned directly (seconds; default 5 minutes)",
+    "description": "Revalidate cached forge overviews after this many seconds; diffs check revisions on every live read",
     "type": "number",
     "value": 300
   },
   "github.enabled": {
     "description": "Enable the github tool (op-based dispatch for repository, issue, pull request, diff, search, checkout, push, and Actions watch workflows)",
+    "type": "boolean",
+    "value": false
+  },
+  "gitlab.enabled": {
+    "description": "Enable the gitlab tool (op-based dispatch for project, file, issue, merge request, discussion, search, checkout, push, and CI pipeline workflows)",
     "type": "boolean",
     "value": false
   },
@@ -1257,6 +1290,11 @@
     "description": "When an image is attached to a model without vision support, save it under local:// and inject a description from a vision-capable model instead of dropping it",
     "type": "boolean",
     "value": true
+  },
+  "images.questionRouting": {
+    "description": "Which model answers read's ?q= image questions. Auto tries the vision role, the default role and the active model, then any available vision model, possibly on another provider. Active only uses the active model and fails if it cannot read images.",
+    "type": "enum",
+    "value": "auto"
   },
   "images.questionTimeoutMs": {
     "description": "Per-request timeout for the vision-model call behind read's ?q= image questions, in milliseconds. A stalled provider fails fast with a timeout error instead of blocking until manual abort. Set to 0 to disable the timeout.",
@@ -1666,7 +1704,7 @@
     "type": "string"
   },
   "mnemopi.llmMode": {
-    "description": "Use no LLM, the online tiny model (the TINY role from /models, else @smol), or a remote OpenAI-compatible endpoint",
+    "description": "Use no LLM, an online model (the MEMORY role from /models, else TINY, else @smol), or a remote OpenAI-compatible endpoint",
     "type": "enum",
     "value": "smol"
   },
@@ -1735,7 +1773,7 @@
     "value": true
   },
   "model.toolCallLoopGuard.enabled": {
-    "description": "Detect consecutive identical tool calls across turns and inject a corrective steer",
+    "description": "Detect repeated tool-call patterns across turns and inject a corrective steer",
     "type": "boolean",
     "value": true
   },
@@ -1743,11 +1781,12 @@
     "description": "Tool names, including tools run as commands through bash (for example mcp__peers_wait), that may repeat consecutively without triggering the cross-turn loop guard",
     "type": "array",
     "value": [
-      "wait"
+      "wait",
+      "vibe_wait"
     ]
   },
   "model.toolCallLoopGuard.threshold": {
-    "description": "Consecutive identical tool calls required before the corrective steer is injected",
+    "description": "Consecutive repeated tool-call patterns required before the corrective steer is injected",
     "type": "number",
     "value": 5
   },
@@ -1806,7 +1845,7 @@
     "type": "string"
   },
   "paste.largeMenuThreshold": {
-    "description": "When a paste reaches this many lines, offer a menu to wrap it in a code block, wrap it in XML tags, or save it to a file. 0 disables the menu (large pastes still collapse to a [Paste] marker).",
+    "description": "When a paste reaches this many lines, offer a menu to wrap it in a code block, wrap it in XML tags, or save it to a file. 0 disables the menu (large pastes still collapse to a chip).",
     "type": "number",
     "value": 100
   },
@@ -1850,7 +1889,7 @@
     "value": "off"
   },
   "prewalk.autoTarget": {
-    "description": "Model or role (default '@smol') auto-prewalk hands off to at the first edit/write.",
+    "description": "Model or role (default '@smol') auto-prewalk hands off to at the first edit/write. '@initial' (Escalate only) hands back to the model and thinking level the task started on.",
     "type": "string",
     "value": "@smol"
   },
@@ -1860,7 +1899,7 @@
     "value": false
   },
   "prewalk.from": {
-    "description": "Model or role (default '@default') that /prewalk restart returns to for planning.",
+    "description": "Model or role (default '@default') to plan on: /prewalk restart returns to it, and Auto Prewalk's Escalate mode moves a front-loaded task to it before planning.",
     "type": "string",
     "value": "@default"
   },
@@ -1888,11 +1927,6 @@
     "description": "",
     "type": "enum",
     "value": "off"
-  },
-  "providers.antigravityEndpoint": {
-    "description": "Endpoint routing strategy for google-antigravity providers (chat, search, image, discovery)",
-    "type": "enum",
-    "value": "auto"
   },
   "providers.autoThinkingMaxEffort": {
     "description": "Highest effort the `auto` classifier may resolve. `xhigh` keeps the classifier one tier below the top, so only an explicit `ultrathink` reaches `max`; `max` lets a turn the classifier judges exceptional bill the top tier on models that expose it.",
@@ -2110,7 +2144,7 @@
     "value": true
   },
   "retry.fallbackChains": {
-    "description": "JSON object mapping model roles, model selectors (\"provider/model-id\"), or provider wildcards (\"provider/*\") to ordered fallback selectors, e.g. {\"default\":[\"openai/gpt-4o-mini\"],\"google-antigravity/*\":[\"google/*\",\"google-vertex/*\"]}. Model-oriented keys apply whenever that model/provider is active, regardless of role; a \"provider/*\" entry keeps the failing model's id and swaps the provider. An id-prefixed wildcard (\"openrouter/google/*\") re-prefixes the failing model's bare id (google-antigravity/gemini-x -> openrouter/google/gemini-x) and, used as a key, matches only that provider's ids under the prefix. A fallback entry may carry an explicit thinking suffix (\"provider/model:low\", \":high\", \":max\", \":off\"); a bare entry inherits the failing turn's effort, and \"provider/*\" entries always inherit.",
+    "description": "JSON object mapping model roles, model selectors (\"provider/model-id\"), or provider wildcards (\"provider/*\") to ordered fallback selectors, e.g. {\"default\":[\"openai/gpt-4o-mini\"],\"google/*\":[\"google-vertex/*\"]}. Model-oriented keys apply whenever that model/provider is active, regardless of role; a \"provider/*\" entry keeps the failing model's id and swaps the provider. An id-prefixed wildcard (\"openrouter/google/*\") re-prefixes the failing model's bare id (google/gemini-x -> openrouter/google/gemini-x) and, used as a key, matches only that provider's ids under the prefix. A fallback entry may carry an explicit thinking suffix (\"provider/model:low\", \":high\", \":max\", \":off\"); a bare entry inherits the failing turn's effort, and \"provider/*\" entries always inherit.",
     "type": "record",
     "value": {}
   },
@@ -2329,16 +2363,6 @@
     "type": "boolean",
     "value": true
   },
-  "skills.enableClaudeUser": {
-    "description": "",
-    "type": "boolean",
-    "value": false
-  },
-  "skills.enableCodexUser": {
-    "description": "",
-    "type": "boolean",
-    "value": false
-  },
   "skills.enablePiProject": {
     "description": "",
     "type": "boolean",
@@ -2380,7 +2404,7 @@
     "value": "https://skills.omp.sh"
   },
   "snapcompact.shape": {
-    "description": "Frame shape snapcompact prints text with (compaction archive and inline imaging). Auto picks a shape tuned for the current model.",
+    "description": "Grid layout for compaction archives and inline images. Auto picks a layout tuned for the current model. Imaging requires one installed font that covers the text.",
     "type": "enum",
     "value": "auto"
   },
@@ -2391,6 +2415,11 @@
   },
   "snapcompact.toolResults": {
     "description": "Experimental: render large tool results, the newest one included, as dense PNG image(s) instead of text (vision models only). Saves tokens on accumulated search and command output; read results stay text unless the model is known to edit exactly from images.",
+    "type": "boolean",
+    "value": false
+  },
+  "speech.cloud": {
+    "description": "Vocalize through the configured cloud speech models (openai-speech/xai-tts) in modelRoles.speech and its fallbacks, sending each spoken segment to that endpoint. Off keeps vocalization on local Phonon",
     "type": "boolean",
     "value": false
   },
@@ -2491,6 +2520,11 @@
     "type": "boolean",
     "value": true
   },
+  "startup.modelScopeNotice": {
+    "description": "On startup, list the models Ctrl+P cycles through when --models or enabledModels scopes them. Quiet Startup still suppresses it.",
+    "type": "boolean",
+    "value": false
+  },
   "startup.quiet": {
     "description": "Skip welcome screen and startup status messages",
     "type": "boolean",
@@ -2549,7 +2583,7 @@
     "value": {}
   },
   "statusLine.separator": {
-    "description": "Style of separators between segments",
+    "description": "Style of separators between segments (built-in box and band layouts, or top-border/top-band attachments)",
     "type": "enum",
     "value": "powerline-thin"
   },
@@ -2669,9 +2703,9 @@
     "value": true
   },
   "task.crossInstance": {
-    "description": "Let other omp instances in this folder read agent outputs and send messages that can wake agents",
+    "description": "Let other omp instances on this machine read agent outputs and send messages that can wake agents",
     "type": "boolean",
-    "value": false
+    "value": true
   },
   "task.disabledAgents": {
     "description": "",
@@ -2724,9 +2758,9 @@
     "value": "max"
   },
   "task.maxRecursionDepth": {
-    "description": "How many levels deep subagents can spawn their own subagents",
+    "description": "Subagent generations allowed, counting from this session: 0 disables subagents entirely, 1 lets this session spawn but not its subagents",
     "type": "number",
-    "value": 2
+    "value": 1
   },
   "task.maxRuntimeMs": {
     "description": "Hard wall-clock limit per subagent (ms). 0 disables it. Defense-in-depth against provider-side stream hangs that escape the inference-layer watchdog; triggers a normal subagent abort with a 'timed out' reason.",
@@ -2868,6 +2902,11 @@
     "type": "enum",
     "value": "none"
   },
+  "tier.devin": {
+    "description": "Processing tier for Devin requests. `priority` sends a model's fast lane (`-fast`, `-priority`, `-lightning` wire ids) where it has one; the same switch as `/fast` on a Devin model.",
+    "type": "enum",
+    "value": "none"
+  },
   "tier.google": {
     "description": "Processing tier for Gemini (Google AI Studio + Vertex) requests, and Google-family models routed via OpenRouter (none = omit). Sent as the top-level `serviceTier` field.",
     "type": "enum",
@@ -2986,7 +3025,7 @@
   "tools.commandNotices": {
     "description": "Show a notice when MCP or extension tools are mounted or unmounted as commands; the model still learns of the change with its next prompt.",
     "type": "boolean",
-    "value": true
+    "value": false
   },
   "tools.commands": {
     "description": "Mount rarely-used (discoverable) tools as bash commands with schema-derived `--help` instead of shipping their schemas on every request. Needs the bash tool: sessions without it keep every enabled tool top-level. Disable to expose every enabled tool top-level.",
@@ -3017,16 +3056,6 @@
     "description": "Folders where every read, write, edit, search, or command needs an explicit approval, whatever the approval mode or a remembered grant. The folder and everything under it is restricted; commands are matched by the directory they run in. A JSON list of paths, e.g. [\"~/secrets\"].",
     "type": "array",
     "value": []
-  },
-  "tools.speculativeExecution.enabled": {
-    "description": "Enable the discard-safe first slice: validated local reads through direct read calls and nested eval. Network requests, provider completions, and live filesystem writes are not part of this baseline.",
-    "type": "boolean",
-    "value": false
-  },
-  "tools.speculativeExecution.maxInFlight": {
-    "description": "Maximum number of validated local reads allowed to run before normal dispatch.",
-    "type": "number",
-    "value": 2
   },
   "topK": {
     "description": "Sample from top-K tokens (-1 = provider default)",
@@ -3098,6 +3127,11 @@
     "type": "enum",
     "value": "auto"
   },
+  "tui.codeFrame": {
+    "description": "Draw code blocks between a dashed hairline carrying the language and a bare one, instead of literal ``` rows (indented blocks included). Selecting the code rows copies the same text; selecting the whole block copies the hairlines, not ``` fences. Plain terminal only; the native view ignores it.",
+    "type": "boolean",
+    "value": false
+  },
   "tui.codexResetFireworks": {
     "description": "Celebrate unscheduled Codex weekly usage resets and newly banked saved resets with a top-third fireworks overlay that remains until ⎋",
     "type": "boolean",
@@ -3108,13 +3142,28 @@
     "type": "boolean",
     "value": true
   },
+  "tui.copyOnSelect": {
+    "description": "Copy a fullscreen text selection on release (default true).",
+    "type": "boolean",
+    "value": true
+  },
+  "tui.exitTranscript": {
+    "description": "Write the transcript to the normal screen on exit. Off restores the original screen without appending it.",
+    "type": "boolean",
+    "value": true
+  },
+  "tui.fullscreenMouse": {
+    "description": "Use the mouse for transcript selection, scrollbar and wheel. Off leaves selection to the terminal; use keyboard scrolling instead.",
+    "type": "boolean",
+    "value": true
+  },
   "tui.hyperlinks": {
     "description": "Wrap paths and URLs in OSC 8 hyperlinks for terminal-native click-to-open (auto: detect support; off: never; always: unconditional)",
     "type": "enum",
     "value": "auto"
   },
   "tui.imeSafeCursor": {
-    "description": "Move the prompt's bottom border to a separate row so macOS IME preedit cannot displace it",
+    "description": "Move the prompt's bottom border to a separate row so macOS IME preedit cannot displace it. Requires Show Hardware Cursor.",
     "type": "boolean",
     "value": false
   },
@@ -3144,7 +3193,7 @@
     "value": "full"
   },
   "tui.mouse": {
-    "description": "Capture mouse clicks in the main session so live subagent cards and HUD rows focus on click, with a hover highlight on the target, and clicks on extension-owned links reach their extension (the link-hint key picks them without the mouse). Native text selection becomes ⇧+drag while on, and mouse capture stops wheel scrolling — the terminal reports wheel ticks to omp instead — so scroll with the terminal's keyboard scrollback keys, or turn this off",
+    "description": "Capture mouse clicks in the main session so live subagent cards and HUD rows focus on click, with a hover highlight on the target, and clicks on extension-owned links reach their extension (the link-hint key picks them without the mouse). Native text selection becomes ⇧+drag while on, and in inline mode mouse capture stops native wheel scrolling — the terminal reports wheel ticks to omp instead — so scroll with the terminal's keyboard scrollback keys, or turn this off",
     "type": "boolean",
     "value": false
   },
@@ -3173,6 +3222,21 @@
     "type": "enum",
     "value": "rebuild"
   },
+  "tui.screen": {
+    "description": "Where the session draws in a plain terminal (Tern draws its own): inline keeps the transcript in terminal scrollback; fullscreen uses the alternate screen with the composer pinned to the bottom and the transcript scrolled in omp (PgUp/PgDn, Ctrl+Home/Ctrl+End, mouse wheel), written to the terminal on exit unless Fullscreen Exit Transcript is off. Drag to select text; double-click selects a word, triple-click a line. ⇧+drag (Option+drag in iTerm2) bypasses omp selection",
+    "type": "enum",
+    "value": "inline"
+  },
+  "tui.scrollbar": {
+    "description": "Show the fullscreen scrollbar when there is overflow (default true).",
+    "type": "boolean",
+    "value": true
+  },
+  "tui.showLinkUrl": {
+    "description": "Show the target URL in parentheses after named markdown links; off only hides it where terminal hyperlinks make the label clickable",
+    "type": "boolean",
+    "value": true
+  },
   "tui.spinnerInterval": {
     "description": "Milliseconds between frames of every spinner, the terminal title included; 0 shows static glyphs. Unset follows Motion",
     "type": "number"
@@ -3183,14 +3247,14 @@
     "value": false
   },
   "tui.tight": {
-    "description": "Remove the 1-character horizontal padding from the left and right of the terminal output",
+    "description": "Remove the standard one-cell horizontal inset from terminal output; message bubbles and tool frames keep their padding",
     "type": "boolean",
     "value": false
   },
   "tui.titleSpinner": {
-    "description": "Glyph set for the working-state spinner in the terminal title — braille sweep, filling moon, single-dot cycle, or ASCII-safe line",
+    "description": "Glyph set for the working-state spinner in the terminal title — centered braille sweep, classic braille sweep, filling moon, single-dot cycle, or ASCII-safe line",
     "type": "enum",
-    "value": "braille"
+    "value": "centered"
   },
   "tui.titleState": {
     "description": "Show the agent run state in the terminal title's separator — an animated spinner while working (a static ':' under WSL), '>' when it's your turn, '!' when the agent is waiting on you",
@@ -3207,6 +3271,26 @@
     "type": "enum",
     "value": "text"
   },
+  "tui.vimShowCommand": {
+    "description": "Show the command being typed in the status line, like Vim's showcmd: 15d before its last d. Shows even when the mode indicator is hidden",
+    "type": "boolean",
+    "value": true
+  },
+  "tui.vimStartMode": {
+    "description": "Mode each new prompt starts in: at startup, after each message you send, and in dialog text boxes",
+    "type": "enum",
+    "value": "insert"
+  },
+  "tui.vimYankToClipboard": {
+    "description": "Every Vim yank also copies to the system clipboard, as in Vim with clipboard=unnamed. Off: only \"+y and \"*y do",
+    "type": "boolean",
+    "value": false
+  },
+  "tui.wheelLines": {
+    "description": "Fullscreen wheel rows per report; zero follows gesture velocity.",
+    "type": "number",
+    "value": 0
+  },
   "update.auto": {
     "description": "Install omp updates in the background on startup; the next launch runs the new version",
     "type": "boolean",
@@ -3221,6 +3305,11 @@
     "description": "Enable the vault:// internal URL for reading and editing Obsidian vault content via the Obsidian CLI. When disabled, vault:// resolution is refused and the vault:// entry is omitted from the system prompt.",
     "type": "boolean",
     "value": false
+  },
+  "wait.idleTimeout": {
+    "description": "How long `wait` blocks on the agent's own background jobs and services with nothing new before it returns a still-running snapshot. Ladder: 5s, then 4m for back-to-back waits. A duration: that one window every time. None: only a finished job or service, a message, steering, or an interrupt ends it. Waits for a reply keep the ladder",
+    "type": "string",
+    "value": "ladder"
   },
   "web_search.enabled": {
     "description": "Enable the web_search tool for live web results",
@@ -3242,7 +3331,7 @@
     "value": false
   },
   "worktree.clone": {
-    "description": "New worktrees from `github pr_checkout` and `git worktree add` in bash start as a copy-on-write clone of the current checkout so ignored build artifacts (node_modules, target) carry over; falls back to a plain checkout when the filesystem cannot clone",
+    "description": "New worktrees from `github pr_checkout` and `git worktree add` in bash start as a copy-on-write clone of the current checkout so ignored files carry over: build artifacts (node_modules, target) and also ignored secrets such as .env files and signing keys; falls back to a plain checkout when the filesystem cannot clone",
     "type": "boolean",
     "value": true
   },

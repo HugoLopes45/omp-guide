@@ -2,7 +2,7 @@ COMMANDS
   acp            Run omp as an ACP (Agent Client Protocol) server over stdio
   agents         Manage bundled task agents
   anonymize      Write a shareable copy of a session and its subagents: turn contents redacted, metadata kept, paths and literals replaced by consistent mock tokens
-  auth           Export or import stored provider credentials (API keys and OAuth logins) as JSON
+  auth           Export or import stored provider credentials (API keys and OAuth logins) as JSON, or show or set the key that encrypts them
   auth-broker    Manage the omp auth-broker (credential vault)
   auth-gateway   Run an auth-gateway: an HTTP forward proxy backed by the configured broker, or JSON lines on stdio with your own credentials
   bash           Run bash 5.3 on the built-in shell engine (all arguments go to bash)
@@ -15,6 +15,7 @@ COMMANDS
   completions    Print a shell completion script (bash, zsh, or fish)
   compress       Rewrite a text file into the dense prompt register, reporting what it drops
   config         Manage configuration settings
+  debug          Profile, dump a report bundle, or collect memory stats of a running omp from another terminal (SIGUSR2; results in ~/.omp/reports). Signals only an omp session that advertises the handler in ~/.omp/debug/<pid>.ready. The target's main event loop must come back to answer: a wedged main thread cannot
   dry-balance    Dry-run OAuth account balancing across random session ids
   find           Semantic search: describe a behavior, get the files and line ranges that implement it
   gallery        Preview tool, composer, and status-line renderers in a deterministic visual gallery
@@ -28,6 +29,7 @@ COMMANDS
   join           Join a shared collab session (same as /join)
   login          Log in to a model provider (terminal counterpart of /login)
   models         List, search, and refresh available models
+  mv             Move a folder and its OMP sessions, prompt history, and recaps
   play           Replay a /record session recording in the terminal (space pauses, q quits)
   plugin         Manage plugins (install, uninstall, list, etc.)
   predict        Type a prompt and compare every word-completion engine's ghost text live
