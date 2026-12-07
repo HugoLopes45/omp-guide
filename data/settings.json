@@ -136,6 +136,11 @@
     "type": "boolean",
     "value": false
   },
+  "autolearn.maxTurns": {
+    "description": "",
+    "type": "number",
+    "value": 10
+  },
   "autolearn.minToolCalls": {
     "description": "",
     "type": "number",
@@ -868,6 +873,16 @@
     "type": "boolean",
     "value": true
   },
+  "eval.envPassthrough.names": {
+    "description": "",
+    "type": "array",
+    "value": []
+  },
+  "eval.envPassthrough.prefixes": {
+    "description": "",
+    "type": "array",
+    "value": []
+  },
   "eval.js": {
     "description": "Allow the eval tool to dispatch JavaScript cells to the in-process runtime",
     "type": "boolean",
@@ -897,6 +912,11 @@
     "description": "Minimum delay between Exa web search requests in milliseconds; set 0 to disable pacing",
     "type": "number",
     "value": 1000
+  },
+  "exa.searchMode": {
+    "description": "How Exa searches with an API key",
+    "type": "enum",
+    "value": "lite"
   },
   "expandThinkingBlocks": {
     "description": "Keep finished thinking blocks expanded instead of collapsing them when the turn ends",
@@ -1184,6 +1204,10 @@
     "type": "number",
     "value": 16000
   },
+  "hindsight.mentalModelMaxTokens": {
+    "description": "",
+    "type": "number"
+  },
   "hindsight.mentalModelsEnabled": {
     "description": "Read curated reflect summaries (mental models) into developer instructions at boot. Loads existing models on the bank — does not write. Pair with hindsight.mentalModelAutoSeed to also auto-create the built-in seed set.",
     "type": "boolean",
@@ -1276,11 +1300,6 @@
     "type": "string",
     "value": ""
   },
-  "images.autoResize": {
-    "description": "Resize large images to 2000x2000 max for better model compatibility",
-    "type": "boolean",
-    "value": true
-  },
   "images.blockImages": {
     "description": "Prevent images from being sent to LLM providers",
     "type": "boolean",
@@ -1290,6 +1309,11 @@
     "description": "When an image is attached to a model without vision support, save it under local:// and inject a description from a vision-capable model instead of dropping it",
     "type": "boolean",
     "value": true
+  },
+  "images.noAutoResize": {
+    "description": "Stop resizing large images to 1568px max for model compatibility: attached and @file images keep their original size, which a provider may reject. Images from extension before_agent_start payloads and custom messages stay capped either way. Images that extension context hooks add are not resized, except WebP a model cannot decode, which is re-encoded at full size when on.",
+    "type": "boolean",
+    "value": false
   },
   "images.questionRouting": {
     "description": "Which model answers read's ?q= image questions. Auto tries the vision role, the default role and the active model, then any available vision model, possibly on another provider. Active only uses the active model and fails if it cannot read images.",
@@ -1378,6 +1402,29 @@
     "type": "boolean",
     "value": false
   },
+  "input.confirmClear": {
+    "description": "What Ctrl+C on a non-empty prompt does before clearing it: nothing (clear at once), require a second press within a moment, or ask for confirmation",
+    "type": "enum",
+    "value": "off"
+  },
+  "input.confirmExit": {
+    "description": "What Ctrl+D on an empty editor does before quitting: nothing (quit at once), require a second press within a moment, or ask for confirmation",
+    "type": "enum",
+    "value": "off"
+  },
+  "input.confirmInterrupt": {
+    "description": "⎋ on a running main-agent turn asks before stopping it; the stop control still stops at once",
+    "type": "boolean",
+    "value": false
+  },
+  "input.continueShortcuts": {
+    "description": "Submitting exactly one of these resumes the agent without sending a message, interrupting a running turn; unselected ones are sent as normal messages",
+    "type": "array",
+    "value": [
+      ".",
+      "c"
+    ]
+  },
   "interruptMode": {
     "description": "When steering messages interrupt tool execution",
     "type": "enum",
@@ -1398,6 +1445,11 @@
     "type": "boolean",
     "value": true
   },
+  "launch.ownerNotifications": {
+    "description": "",
+    "type": "boolean",
+    "value": true
+  },
   "launch.persist": {
     "description": "",
     "type": "boolean",
@@ -1410,6 +1462,11 @@
   "live.endpoint": {
     "description": "Base URL of an OpenAI Realtime WebRTC-compatible server (e.g. http://127.0.0.1:8080/v1) used for live voice instead of Codex; empty uses Codex",
     "type": "string"
+  },
+  "live.sleepPrevention": {
+    "description": "Keep the machine awake for the whole connected live call, including while listening and between turns; manual locking still works",
+    "type": "enum",
+    "value": "off"
   },
   "live.voice": {
     "description": "Voice of realtime voice sessions; a custom live endpoint may take other names (set in config)",
@@ -1456,6 +1513,16 @@
     "type": "boolean",
     "value": true
   },
+  "lsp.localBinaries": {
+    "description": "Prefer language-server binaries from project directories (node_modules/.bin, .venv/bin, venv/bin, vendor/bundle/bin, bin, …) over PATH. Off: servers resolve from PATH only. Project settings cannot set this",
+    "type": "boolean",
+    "value": true
+  },
+  "lsp.projectConfig": {
+    "description": "Load language-server definitions from the project (lsp.json/.lsp.* in the working directory, lsp.* under .omp/, .claude/ and other project config dirs, project-scoped plugins). Off: only user-level config applies. Project settings cannot set this",
+    "type": "boolean",
+    "value": true
+  },
   "lsp.requestTimeout": {
     "description": "Seconds to wait for a language server's diagnostics, hover and other answers when the agent sets no timeout; late post-edit diagnostics wait at least this long. Raise it for servers that are slow on a cold start. The lsp tool's timeout argument can still raise or lower it per call",
     "type": "number",
@@ -1463,6 +1530,11 @@
   },
   "lsp.shared": {
     "description": "Start language servers through the per-project daemon broker. Each connection gets its own server. While another omp instance in the project is running, a released server stays warm and the next connection reuses it instead of cold-starting (falls back to private servers when unavailable)",
+    "type": "boolean",
+    "value": true
+  },
+  "lsp.workspaceDiagnostics": {
+    "description": "Let lsp diagnostics with file \"*\" run the project's checkers (cargo check, npx tsc --noEmit, go build, pyright), which execute project-controlled code and config. Project settings cannot set this",
     "type": "boolean",
     "value": true
   },
@@ -1500,6 +1572,16 @@
     "description": "Check for plugin updates on startup",
     "type": "enum",
     "value": "notify"
+  },
+  "mcp.acpServers": {
+    "description": "",
+    "type": "array",
+    "value": []
+  },
+  "mcp.allowedServers": {
+    "description": "",
+    "type": "array",
+    "value": []
   },
   "mcp.builtinTransforms": {
     "description": "Skip recognized MCP servers that omp's own tools replace (Codex's node_repl while eval runs JavaScript)",
@@ -1768,7 +1850,7 @@
     "value": true
   },
   "model.loopGuard.toolCallReminder": {
-    "description": "When a Gemini reasoning stream emits many consecutive planning headers without calling a tool, interrupt it and inject a reminder to issue a tool call (requires Loop Guard)",
+    "description": "When a Gemini reasoning stream emits many consecutive planning headers without calling a tool, cut the reasoning and continue with a reminder to issue a tool call (requires Loop Guard)",
     "type": "boolean",
     "value": true
   },
@@ -1898,6 +1980,11 @@
     "type": "boolean",
     "value": false
   },
+  "prewalk.escalateTimeoutMs": {
+    "description": "Milliseconds (default 1000) Auto Prewalk's Escalate mode waits for the judge before setup; a slower answer leaves the task on the active model. Raise it for a judge that routinely answers in more than a second.",
+    "type": "number",
+    "value": 1000
+  },
   "prewalk.from": {
     "description": "Model or role (default '@default') to plan on: /prewalk restart returns to it, and Auto Prewalk's Escalate mode moves a front-loaded task to it before planning.",
     "type": "string",
@@ -1917,6 +2004,11 @@
     "description": "Cache system prompt + tool specs and keep an append-only message log so provider prefix caches (DeepSeek, Xiaomi/SGLang, Anthropic) hit at maximum rate. Auto enables for known prefix-cache providers.",
     "type": "enum",
     "value": "auto"
+  },
+  "providers.anthropic.cacheKeepalive": {
+    "description": "Keep a Claude subscription session's 1-hour prompt cache warm while you are active, renewing it every 30 seconds (Anthropic `cache-keepalive-2026-09-03` beta, when your account offers it). While renewed, the cache expires about 5 minutes after the last renewal instead of 1 hour after the last request.",
+    "type": "boolean",
+    "value": false
   },
   "providers.anthropic.serverSideFallback": {
     "description": "When a Claude Fable 5 / Mythos 5 request is blocked by Anthropic's safety classifier, retry it on Claude Opus 5 server-side (Anthropic `server-side-fallback-2026-06-01` beta). Opt-in — leaving this off preserves the pre-fallback behavior for every request.",
@@ -1990,6 +2082,11 @@
   },
   "providers.openai-codex.daybreak": {
     "description": "Automatically request the Daybreak Blue cyber access program on ChatGPT accounts eligible for it. OpenAI may use content from Daybreak Blue sessions to improve its models. Does not cover dedicated Daybreak Blue models (gpt-daybreak-blue-*), which may still run as Daybreak sessions.",
+    "type": "boolean",
+    "value": true
+  },
+  "providers.openaiExternalWebAccess": {
+    "description": "Let OpenAI API web search fetch live pages. Off, it searches only OpenAI's cached index; healthcare models search only their clinical index.",
     "type": "boolean",
     "value": true
   },
@@ -2231,9 +2328,9 @@
     "type": "string"
   },
   "secrets.enabled": {
-    "description": "Obfuscate configured secrets and redact credential-shaped tokens before sending to AI providers",
-    "type": "boolean",
-    "value": false
+    "description": "auto: obfuscate pasted and @s: secrets; on: also scan env vars, secrets.yml, and built-in credential patterns; off: disabled",
+    "type": "enum",
+    "value": "auto"
   },
   "security.enabled": {
     "description": "Enable OMP-native security scan planning, execution, and the read-only security:// resource namespace",
@@ -2510,6 +2607,11 @@
     "type": "string",
     "value": "https://cloud.stencil.so/v1/spotlight"
   },
+  "ssh.multiplexing": {
+    "description": "Share one OpenSSH ControlMaster connection per host for ssh:// reads, writes and probes. Disable to pass no ControlMaster/ControlPath/ControlPersist options, so ssh_config (or an ssh wrapper) applies unmodified and every call opens its own connection.",
+    "type": "boolean",
+    "value": true
+  },
   "startup.changelogMode": {
     "description": "Choose whether update notes start as a summary, full details, or stay hidden",
     "type": "enum",
@@ -2536,7 +2638,7 @@
     "value": true
   },
   "startup.showSplash": {
-    "description": "Show the full animated setup splash on normal interactive startup without rerunning setup. Quiet Startup still suppresses it.",
+    "description": "Show the full animated setup splash on normal interactive startup without rerunning setup. Quiet Startup and reduced or no Motion still suppress it.",
     "type": "boolean",
     "value": false
   },
@@ -2583,7 +2685,7 @@
     "value": {}
   },
   "statusLine.separator": {
-    "description": "Style of separators between segments (built-in box and band layouts, or top-border/top-band attachments)",
+    "description": "Style of separators between segments. Plain layouts (bottom bar, rule chip) draw the powerline styles as a dot",
     "type": "enum",
     "value": "powerline-thin"
   },
@@ -2757,6 +2859,11 @@
     "type": "enum",
     "value": "max"
   },
+  "task.maxEffortByModel": {
+    "description": "",
+    "type": "record",
+    "value": {}
+  },
   "task.maxRecursionDepth": {
     "description": "Subagent generations allowed, counting from this session: 0 disables subagents entirely, 1 lets this session spawn but not its subagents",
     "type": "number",
@@ -2766,6 +2873,11 @@
     "description": "Hard wall-clock limit per subagent (ms). 0 disables it. Defense-in-depth against provider-side stream hangs that escape the inference-layer watchdog; triggers a normal subagent abort with a 'timed out' reason.",
     "type": "number",
     "value": 0
+  },
+  "task.peerMessaging": {
+    "description": "Let subagents message peers and the main agent. Off, subagents get no peer roster and can only report through their final result",
+    "type": "boolean",
+    "value": true
   },
   "task.perCallModel": {
     "description": "Whether a subagent call may pick its model with one exact provider/model-id[@upstream][:level] selector. An @upstream pin is part of the model identity and is supported only by aggregators. Only models the configuration already routes to are accepted. Project settings can turn it off but not on, and never approve a model.",
@@ -2892,6 +3004,11 @@
     "type": "number",
     "value": 32768
   },
+  "thinkingProgressUpdates": {
+    "description": "Show the short progress notes a model writes between tool calls instead of thinking summaries (Claude Fable 5, Mythos 5.1+, Opus 5.5, Sonnet 5.5)",
+    "type": "boolean",
+    "value": false
+  },
   "tier.advisor": {
     "description": "Service Tier for the advisor model. None = standard processing; Inherit = match the main agent's live per-family tiers; pick a value to apply it to the advisor model's family.",
     "type": "enum",
@@ -2958,12 +3075,12 @@
     "value": true
   },
   "todo.midRunNudges": {
-    "description": "How often a long turn is reminded to update its todo list while it keeps changing things",
+    "description": "Requires Todo Reminders. How often a long turn is reminded to update its todo list while it keeps changing things",
     "type": "enum",
     "value": "capped"
   },
   "todo.reminders": {
-    "description": "Remind the agent to complete todos before stopping",
+    "description": "Remind the agent about open todos before stopping and mid-run; off also disables mid-run nudges",
     "type": "boolean",
     "value": true
   },
@@ -2971,6 +3088,70 @@
     "description": "Maximum number of todo reminders before giving up",
     "type": "number",
     "value": 3
+  },
+  "toolInterceptor.enabled": {
+    "description": "Block tool calls that match interceptor patterns or judge questions before prompting for approval",
+    "type": "boolean",
+    "value": false
+  },
+  "toolInterceptor.rules": {
+    "description": "",
+    "type": "array",
+    "value": [
+      {
+        "message": "Do not call dedicated session tools (read, write, edit, grep, glob, bash) through `eval`'s tool bridge when a direct tool call suffices; invoke the tool directly.",
+        "pattern": "\\btool\\.(?:read|write|edit|apply_patch|grep|glob|bash)\\s*\\(",
+        "question": "Is this code merely wrapping one or a few direct session tool calls (`tool.<name>(...)`) that could be invoked directly as tool calls, rather than orchestrating them inside a programmatic loop or reusable `@tool` definition?",
+        "tools": [
+          "eval"
+        ]
+      },
+      {
+        "message": "Do not use `eval` to run standalone shell commands; use the `bash` tool directly.",
+        "pattern": "(?:^|[^\\w.])sh\\s*(?:\\(|`)|\\bsubprocess\\.|\\bos\\.(?:system|popen)\\s*\\(|\\bBun\\.(?:spawn(?:Sync)?|\\$)|\\bchild_process\\b|\\bexec(?:File)?(?:Sync)?\\s*\\(",
+        "question": "Is this code merely running one or a few shell commands that could be executed directly with the bash tool (rather than programmatically parsing or aggregating command output, looping over dynamic inputs, or driving a benchmark or test harness)?",
+        "suggestedTool": "bash",
+        "tools": [
+          "eval"
+        ]
+      },
+      {
+        "message": "Do not use `eval` to parse or filter a single JSON file or local:// artifact; use the `read` tool with a jq query selector (e.g. path: 'file.json?q=<filter>' or 'local://<N>.log?q=<filter>').",
+        "pattern": "^(?=[\\s\\S]*(?:\\bjson\\s*\\.\\s*loads?\\s*\\(|\\bJSON\\s*\\.\\s*parse\\s*\\(|\\bBun\\.JSONL\\b))(?=[\\s\\S]*(?:(?:^|[^\\w.])(?:read|output|(?:io\\.)?open)\\s*\\(|\\.\\s*read_(?:text|bytes)\\s*\\(|\\bBun\\.file\\s*\\(|\\breadFile(?:Sync)?\\s*\\())",
+        "question": "Is this code only reading a single JSON or JSONL file or local:// artifact to extract, filter, or inspect fields—without joining multiple sources, computing statistical aggregations, or mutating persistent kernel state—such that a single read tool call with a ?q=<jq filter> selector handles it directly?",
+        "suggestedTool": "read",
+        "tools": [
+          "eval"
+        ]
+      },
+      {
+        "message": "Do not use `eval` to read or slice a file; use the `read` tool (with line selectors or query selectors) instead.",
+        "pattern": "(?:^|[^\\w.])read\\s*\\(|(?:^|[^\\w.])(?:io\\.)?open\\s*\\(|\\.\\s*read_(?:text|bytes)\\s*\\(|\\bBun\\.file\\s*\\(|\\breadFile(?:Sync)?\\s*\\(",
+        "question": "Is this code merely reading, slicing, or printing a file's contents without performing non-trivial computation, statistical aggregation, cross-file analysis, or testing that the read tool cannot do?",
+        "suggestedTool": "read",
+        "tools": [
+          "eval"
+        ]
+      },
+      {
+        "message": "Use the `glob` tool instead of listing or walking directories in `eval`.",
+        "pattern": "\\bglob\\.i?glob\\s*\\(|\\bos\\.(?:walk|listdir|scandir)\\s*\\(|\\.\\s*(?:r?glob|iterdir)\\s*\\(|\\bnew\\s+Bun\\.Glob\\s*\\(|\\breaddir(?:Sync)?\\s*\\(",
+        "question": "Is this code merely listing or walking directories to find file paths that the glob tool could find (rather than reading and analyzing or aggregating the contents of many files in bulk)?",
+        "suggestedTool": "glob",
+        "tools": [
+          "eval"
+        ]
+      },
+      {
+        "message": "Use the `write` or `edit` tool instead of writing or modifying workspace text files in `eval`.",
+        "pattern": "(?:^|[^\\w.])write\\s*\\(|\\.\\s*write_(?:text|bytes)\\s*\\(|(?:^|[^\\w.])(?:io\\.)?open\\s*\\([^()\\n]*,\\s*(?:mode\\s*=\\s*)?(?:[\"'][waxWAX][^\"']*[\"']|[\"'][^\"']*\\+[^\"']*[\"'])|\\bBun\\.write\\s*\\(|\\b(?:writeFile|appendFile)(?:Sync)?\\s*\\(",
+        "question": "Is this code writing or modifying text files in the project or workspace that should be written with the write or edit tool (rather than writing to an internal URL such as out://, local://, or agent://, generating binary/plot/image data, or creating an isolated temporary test fixture)?",
+        "suggestedTool": "write",
+        "tools": [
+          "eval"
+        ]
+      }
+    ]
   },
   "tools.abortOnFabricatedResult": {
     "description": "With in-band tool calls, stop the model immediately when it starts hallucinating a tool result mid-turn. Disable to let the model finish generating and discard the fabricated continuation instead.",
@@ -2981,6 +3162,11 @@
     "description": "Per-tool approval policies. Set to 'allow' to auto-approve, 'prompt' to require confirmation, or 'deny' to block. Overrides are honored in every approval mode.",
     "type": "record",
     "value": {}
+  },
+  "tools.approvalKeys": {
+    "description": "Keys that answer an approval prompt. 'Strict' ignores Enter and leaves the arrow keys to the editor, so a habitual Enter cannot approve, deny, or send a half-written draft; approve with a click or the approve key (Ctrl+Enter), deny with Esc.",
+    "type": "enum",
+    "value": "default"
   },
   "tools.approvalMode": {
     "description": "Default approval behavior for tool calls. 'Always ask' auto-approves read-only tools only. 'Ask and remember' also asks before file reads, and can remember a file or folder. 'Write' auto-approves read and workspace-write tools. 'Yolo' auto-approves all tiers; user policy may still prompt or block.",
@@ -3070,7 +3256,7 @@
   "treeFilterMode": {
     "description": "Default filter mode when opening the session tree",
     "type": "enum",
-    "value": "default"
+    "value": "branches"
   },
   "tts.localSpeed": {
     "description": "Speaking rate of the local TTS backend (tts tool, omp say). 1 = normal; clamped to 0.8–1.3",
@@ -3188,7 +3374,7 @@
     "value": 8
   },
   "tui.motion": {
-    "description": "One switch over spinners, shimmer, and decorative blink/fade. Streaming text is unaffected (see Max Frames Per Second). A spinner interval you set still wins",
+    "description": "One switch over spinners, shimmer, decorative blink/fade, and the setup and startup splash. Streaming text is unaffected (see Max Frames Per Second). A spinner interval you set still wins",
     "type": "enum",
     "value": "full"
   },
@@ -3251,13 +3437,18 @@
     "type": "boolean",
     "value": false
   },
+  "tui.titlePrefix": {
+    "description": "Text put before omp's terminal title (e.g. an emoji per profile, '🔵 π > project'); empty for none. An extension's own title is shown as is",
+    "type": "string",
+    "value": ""
+  },
   "tui.titleSpinner": {
     "description": "Glyph set for the working-state spinner in the terminal title — centered braille sweep, classic braille sweep, filling moon, single-dot cycle, or ASCII-safe line",
     "type": "enum",
     "value": "centered"
   },
   "tui.titleState": {
-    "description": "Show the agent run state in the terminal title's separator — an animated spinner while working (a static ':' under WSL), '>' when it's your turn, '!' when the agent is waiting on you",
+    "description": "Show the agent run state in the terminal title's separator — an animated spinner while working (a static ':' under WSL and VS Code), '>' when it's your turn, '!' when the agent is waiting on you",
     "type": "boolean",
     "value": true
   },
@@ -3300,6 +3491,11 @@
     "description": "Update channel used by omp update and the startup update check",
     "type": "enum",
     "value": "stable"
+  },
+  "usage.refreshInterval": {
+    "description": "How often omp polls provider usage endpoints for the status-line quota and account ranking. Off: no background polls; usage comes from response headers, /usage and resets. An auth broker polls on its own schedule",
+    "type": "enum",
+    "value": "5m"
   },
   "vault.enabled": {
     "description": "Enable the vault:// internal URL for reading and editing Obsidian vault content via the Obsidian CLI. When disabled, vault:// resolution is refused and the vault:// entry is omitted from the system prompt.",

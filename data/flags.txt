@@ -15,6 +15,7 @@ FLAGS
       --system-prompt=<value>           System prompt (default: coding assistant prompt)
       --system-prompt-template=<value>  System prompt template (mutually exclusive with --system-prompt)
       --append-system-prompt=<value>    Append text or file contents to the system prompt
+      --agent-name=<value>              Agent name matched by rule `agents` scoping (default "main"); changes nothing else
       --allow-home                      Allow starting in ~ without auto-switching to a temp dir
       --profile=<value>                 Use an isolated profile for auth, sessions, settings, and caches
       --alias=<value>                   Create a shell shortcut for the selected profile and exit
@@ -29,6 +30,7 @@ FLAGS
       --from-claude                     Import a Claude Code session into OMP
       --from-codex                      Import a Codex session into OMP
       --session-dir=<value>             Directory for session storage and lookup
+      --session-id=<value>              Open the session with this ID (a lowercase UUID), or start one under it
       --no-session                      Don't save session (ephemeral)
       --models=<value>                  Comma-separated model patterns for Ctrl+P cycling
       --no-tools                        Allow only the built-in tools named in --tools; load no MCP, LSP, extensions, custom tools or memory
@@ -49,6 +51,8 @@ FLAGS
       --no-extensions                   Disable extension discovery (explicit -e paths still work)
       --no-skills                       Disable skills discovery and loading
       --skills=<value>                  Comma-separated glob patterns to filter skills (e.g., git-*,docker)
+      --skill=<value>                   Load a skill file or directory outside discovery (repeatable; loads under --no-skills)
+      --only-mcp=<value>                Comma-separated MCP server names; load only these, skipping every other discovered server
       --no-rules                        Disable rules discovery and loading
       --no-context-files                Disable context files (AGENTS.md, CLAUDE.md, ...)
       --export=<value>                  Export session file to HTML and exit
