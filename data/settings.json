@@ -74,18 +74,13 @@
     "type": "boolean",
     "value": false
   },
-  "async.enabled": {
-    "description": "Enable async bash commands and background task execution",
-    "type": "boolean",
-    "value": true
-  },
   "async.maxJobs": {
     "description": "",
     "type": "number",
     "value": 100
   },
   "async.printWake": {
-    "description": "In print mode (-p, --mode json), keep running after the last prompt while this run's background jobs are active, and start another turn in the same session with each job's result; exits once no job or result is pending. Off: print mode exits after its prompts and cancels running jobs, and slow bash/eval calls are not auto-backgrounded",
+    "description": "In print mode (-p, --mode json), keep running after the last prompt for managed job results and wake the session to handle them. Shell children left running with & do not hold the final answer. Off: print mode exits after its prompts, and slow bash/eval calls stay in the foreground",
     "type": "boolean",
     "value": true
   },
@@ -156,16 +151,6 @@
     "type": "array",
     "value": []
   },
-  "bash.autoBackground.enabled": {
-    "description": "Automatically background long-running bash commands and deliver the result later",
-    "type": "boolean",
-    "value": true
-  },
-  "bash.autoBackground.thresholdMs": {
-    "description": "",
-    "type": "number",
-    "value": 60000
-  },
   "bash.direnv": {
     "description": "Load project environment variables with the embedded direnv builtin, honoring direnv's allow and deny rules",
     "type": "enum",
@@ -190,11 +175,6 @@
     "description": "Ordered bash command approval rules. Each item has match and approval fields; only '*' wildcards are supported.",
     "type": "array",
     "value": []
-  },
-  "bash.reapBackground": {
-    "description": "Remind the agent about processes its bash calls left running (`cmd &`, `nohup`) when it stops, and kill the `&` ones at session end unless registered as services; off in non-interactive runs (print, RPC, ACP)",
-    "type": "boolean",
-    "value": true
   },
   "bashInterceptor.enabled": {
     "description": "Block shell commands that have dedicated tools",
@@ -241,11 +221,6 @@
         "tool": "write"
       },
       {
-        "message": "Use `bash` with `name` instead of nohup or background shell syntax so the service stays observable and managed.",
-        "pattern": "^\\s*nohup\\s+|(?<!&)\\&\\s*$",
-        "tool": "bash"
-      },
-      {
         "message": "Use `bash` with `name` for services, watchers, and debuggers; inspect with `read proc://<name>`.",
         "pattern": "^\\s*(?:(?:bun|npm|pnpm|yarn)\\s+(?:run\\s+)?(?:dev|start)(?:\\s|$)|(?:vite|next\\s+dev|nuxt\\s+dev|nodemon|lldb|gdb|tail\\s+-f)(?:\\s|$)|docker\\s+compose\\s+up(?!.*(?:\\s-d(?:\\s|$)|--detach))(?:\\s|$))",
         "tool": "bash"
@@ -287,7 +262,7 @@
     "value": true
   },
   "browser.enabled": {
-    "description": "Enable the browser eval prelude for scripted browser automation",
+    "description": "Enable the browser eval prelude and the headless browser fallback for URL reads",
     "type": "boolean",
     "value": true
   },
@@ -310,6 +285,11 @@
     "description": "Drive your own Chrome tabs through the omp browser relay. Install the extension once (`omp browser-relay install`); its native host serves the relay while Chrome runs. Takes precedence over Browser CDP URL; set PI_BROWSER_RELAY=0 or PI_BROWSER_RELAY=1 to override, or PI_BROWSER_RELAY=only to make it the only browser (sessions started from the extension's side panel). Subagents skip it unless an open passes app: \"relay\" or the relay is the only browser.",
     "type": "boolean",
     "value": false
+  },
+  "browser.relayBrowser": {
+    "description": "The browser `omp browser-relay install` registers the extension in and `omp browser-relay chill` restarts. Auto picks Google Chrome when installed, else the first supported browser found; a named browser that is not installed is reported, never replaced by another.",
+    "type": "enum",
+    "value": "auto"
   },
   "browser.relayUrl": {
     "description": "Override local browser relay discovery, for example to reach a relay forwarded from another machine.",
@@ -509,9 +489,17 @@
     "value": 0
   },
   "compaction.idleEnabled": {
-    "description": "Compact context while idle when token count exceeds threshold",
+    "description": "Compact context when idle exceeds threshold (warm-prefix methods run on the idle timer; prefix-free methods run on cold resumption)",
     "type": "boolean",
-    "value": false
+    "value": true
+  },
+  "compaction.idleMethodOrder": {
+    "description": "Preferred fallback order for idle compaction; prefix-free methods (spotlight, shake, smolscan, snapcompact) defer to cold resumption while warm-prefix methods (remote, handoff, soft) run on the idle timer",
+    "type": "array",
+    "value": [
+      "spotlight",
+      "shake"
+    ]
   },
   "compaction.idleThresholdTokens": {
     "description": "Token count above which idle compaction triggers",
@@ -535,7 +523,9 @@
       "remote",
       "snapcompact",
       "handoff",
+      "spotlight",
       "shake",
+      "smolscan",
       "soft"
     ]
   },
@@ -566,6 +556,11 @@
   "compaction.reserveTokens": {
     "description": "",
     "type": "number"
+  },
+  "compaction.spotlightTargetTokens": {
+    "description": "Target token budget for Spotlight contextual compaction and progressive trimming",
+    "type": "number",
+    "value": 64000
   },
   "compaction.summaryMaxTokens": {
     "description": "",
@@ -600,6 +595,11 @@
     "description": "Ask for up to four distinct predictions instead of one, most likely first. The ghost text shows the first one your draft matches; after inserting one, press ⇥ again to pick another. The same single request returns a few more output tokens",
     "type": "boolean",
     "value": false
+  },
+  "composer.predictionTimeoutMs": {
+    "description": "How long to wait for a prediction; one that has not arrived by then is no longer shown. Raise it on slow providers where predictions regularly time out",
+    "type": "number",
+    "value": 15000
   },
   "composer.predictions": {
     "description": "After a completed turn, ask the active model to predict your next message and show it as ghost text in the empty composer; ⇥ or → inserts it without sending. Extra usage: every completed turn sends one more billed request over the whole conversation (counted in /stats)",
@@ -676,7 +676,7 @@
     "value": true
   },
   "defaultThinkingLevel": {
-    "description": "Reasoning depth for thinking-capable models",
+    "description": "Reasoning depth or mode for thinking-capable models",
     "type": "enum",
     "value": "high"
   },
@@ -698,6 +698,11 @@
   "dev.autoqaPush.token": {
     "description": "",
     "type": "string"
+  },
+  "dev.perfSampling": {
+    "description": "While an agent run is active, CPU-profile every thread for 5-20 s at random intervals; the daemon aggregates CPU hotspots and event-loop stalls into perf/perf.db under the agent dir",
+    "type": "boolean",
+    "value": false
   },
   "disabledExtensions": {
     "description": "",
@@ -754,20 +759,15 @@
     "type": "enum",
     "value": "classic"
   },
-  "display.showTokenUsage": {
-    "description": "Show per-turn token usage on assistant messages",
-    "type": "boolean",
-    "value": false
-  },
-  "display.showTurnTime": {
-    "description": "Show the total prompt-to-yield time (including tool calls) on assistant message usage rows",
-    "type": "boolean",
-    "value": false
-  },
   "display.smoothStreaming": {
     "description": "Reveal assistant text and streamed tool input smoothly while chunks arrive (Tern types assistant text out itself)",
     "type": "boolean",
     "value": true
+  },
+  "display.stepSummaries": {
+    "description": "Caption each tool-calling step in plain English above its usage row; a step of reads folded into a read group has no row of its own and stays uncaptioned. Each caption sends a small request to the tiny role's model, which may be another provider unless models.offline is on. The request carries the step's text and its tool calls and results, but not your request or the model's thinking.",
+    "type": "boolean",
+    "value": false
   },
   "display.subagentLivePreview": {
     "description": "Show each pinned subagent's current (or most recent) tool call beneath its row",
@@ -778,6 +778,20 @@
     "description": "How model-initiated tool calls show in the transcript (concise draws one status row per call; the tool-output toggle opens the full card)",
     "type": "enum",
     "value": "detailed"
+  },
+  "display.usage.enabled": {
+    "description": "Show usage under assistant replies; Usage Items picks what they hold",
+    "type": "boolean",
+    "value": true
+  },
+  "display.usage.items": {
+    "description": "Turn items draw one line under the answer that ends a turn; request items draw a row under each request",
+    "type": "array",
+    "value": [
+      "turn.time",
+      "turn.tokens",
+      "turn.cost"
+    ]
   },
   "doubleEscapeAction": {
     "description": "What pressing ⎋ twice with an empty editor does: open the transcript rewind selector, open the session tree, or nothing",
@@ -819,9 +833,9 @@
     "type": "string"
   },
   "edit.mode": {
-    "description": "Select the edit tool variant (replace, patch, hashline, or apply_patch); magic takes described changes that a fast model writes; none removes the edit tool and keeps bash enabled",
+    "description": "Select the edit tool variant (sloppy, replace, patch, hashline, or apply_patch); magic takes described changes that a fast model writes; none removes the edit tool and keeps bash enabled",
     "type": "enum",
-    "value": "hashline"
+    "value": "sloppy"
   },
   "edit.modelVariants": {
     "description": "",
@@ -843,30 +857,20 @@
     "type": "boolean",
     "value": true
   },
+  "enabledExtensions": {
+    "description": "",
+    "type": "array",
+    "value": []
+  },
   "enabledModels": {
     "description": "",
     "type": "array",
     "value": []
   },
-  "encourageEdits": {
-    "description": "Require the edit tool for file edits and forbid sed/perl/python edits",
-    "type": "boolean",
-    "value": true
-  },
   "error.notify": {
     "description": "Notify when the agent stops with an error",
     "type": "enum",
     "value": "off"
-  },
-  "eval.autoBackground.enabled": {
-    "description": "Automatically background long-running eval cells and deliver the result later",
-    "type": "boolean",
-    "value": false
-  },
-  "eval.autoBackground.thresholdMs": {
-    "description": "",
-    "type": "number",
-    "value": 60000
   },
   "eval.autoProvision": {
     "description": "Automatically create the managed JavaScript eval package environment on first install",
@@ -929,7 +933,7 @@
     "value": false
   },
   "extensionHandlers.modeControl": {
-    "description": "Let extensions enter and exit plan, vibe, goal, and loop modes via ctx.sessionModes.set(); reading mode state stays available",
+    "description": "Let extensions enter and exit plan, vibe, precise, goal, and loop modes via ctx.sessionModes.set(); reading mode state stays available",
     "type": "boolean",
     "value": true
   },
@@ -1183,6 +1187,11 @@
   "hindsight.bankMission": {
     "description": "",
     "type": "string"
+  },
+  "hindsight.conversationTags": {
+    "description": "",
+    "type": "array",
+    "value": []
   },
   "hindsight.debug": {
     "description": "",
@@ -1741,6 +1750,10 @@
     "type": "boolean",
     "value": false
   },
+  "mnemopi.denseMinCosine": {
+    "description": "",
+    "type": "number"
+  },
   "mnemopi.embeddingApiKey": {
     "description": "Optional embedding API key passed to Mnemopi",
     "type": "string"
@@ -1872,6 +1885,10 @@
     "type": "number",
     "value": 5
   },
+  "modelPreset": {
+    "description": "",
+    "type": "string"
+  },
   "modelPresets": {
     "description": "",
     "type": "record",
@@ -1916,11 +1933,6 @@
     "description": "Instruct upstream providers to completely omit thinking summaries from responses (where supported)",
     "type": "boolean",
     "value": false
-  },
-  "out.enabled": {
-    "description": "Let the agent reply mid-task by writing to out://, shown like a response without ending its turn. Unset: on in the interactive TUI, off in print, RPC, and ACP",
-    "type": "boolean",
-    "value": true
   },
   "ovnfs.path": {
     "description": "ovnfs executable; unset looks for `ovnfs` on PATH. When it is found, ovnfs checkouts (copy-on-write views of a folder, ready in about a second at any size) serve every separate copy: the system prompt tells agents to open checkouts instead of git worktrees or copies, and with `isolation.backend` on auto, isolated subagents (when allowed) run in checkouts instead of native clones and `/wt` moves the session into a checkout instead of a linked worktree",
@@ -2008,6 +2020,11 @@
   "providers.anthropic.cacheKeepalive": {
     "description": "Keep a Claude subscription session's 1-hour prompt cache warm while you are active, renewing it every 30 seconds (Anthropic `cache-keepalive-2026-09-03` beta, when your account offers it). While renewed, the cache expires about 5 minutes after the last renewal instead of 1 hour after the last request.",
     "type": "boolean",
+    "value": true
+  },
+  "providers.anthropic.dumpRefusals": {
+    "description": "When Claude refuses a request, save the request and the reply streamed before the refusal to ~/.omp/logs/http-400-requests/ (kept 7 days, 64 MB total); the error names the file",
+    "type": "boolean",
     "value": false
   },
   "providers.anthropic.serverSideFallback": {
@@ -2066,7 +2083,7 @@
     "value": "auto"
   },
   "providers.maxInFlightRequests": {
-    "description": "Maximum concurrent LLM requests per provider id (for example \"openai\" or \"anthropic\"), shared across local OMP processes with this config root. Omitted providers are unlimited.",
+    "description": "Maximum concurrent LLM requests per provider id (for example \"openai\" or \"anthropic\"), shared across local OMP processes with this config root. Omitted providers use their auth rule's cap, if any, and are otherwise unlimited; an entry may lower that cap but never raise it.",
     "type": "record",
     "value": {}
   },
@@ -2134,6 +2151,11 @@
     "description": "Let web search and URL reading use third-party services without your credential: keyless Parallel, Exa, Firecrawl, Keenable, and Perplexity, the Jina reader, and scraped engines (Startpage, DuckDuckGo, Ecosia, Google, Mojeek, Hacker News). Off, only services you configured run.",
     "type": "boolean",
     "value": true
+  },
+  "providers.webSearchProviderChoice": {
+    "description": "Let the model pick one engine from your web search chain per request. A picked engine does not fall back to the rest of the chain.",
+    "type": "boolean",
+    "value": false
   },
   "providers.webSearchTimeoutSeconds": {
     "description": "Hard timeout for each provider's search transport before web_search advances to the next fallback, in seconds (maximum 300)",
@@ -2754,15 +2776,25 @@
     "type": "record",
     "value": {}
   },
+  "task.agentCacheRetentionOverrides": {
+    "description": "",
+    "type": "record",
+    "value": {}
+  },
   "task.agentCompactionThresholdOverrides": {
     "description": "",
     "type": "record",
     "value": {}
   },
   "task.agentIdleTtlMs": {
-    "description": "How long an idle subagent stays live in memory before being parked to disk (ms). Parked agents are revived automatically when messaged or resumed. 0 keeps idle agents live until exit.",
+    "description": "How long an idle subagent stays live in memory before being parked to disk (ms). Parked agents are revived automatically when messaged or resumed. 0 turns the timer off; Max Idle Agents still applies.",
     "type": "number",
     "value": 420000
+  },
+  "task.agentMcp": {
+    "description": "",
+    "type": "record",
+    "value": {}
   },
   "task.agentModelOverrides": {
     "description": "",
@@ -2795,7 +2827,7 @@
     "value": "off"
   },
   "task.batch": {
-    "description": "Switch the task tool to its batch shape: one call carries { context, tasks[] } — one subagent per item, with an optional per-item agent (defaulting to the session spawn-policy agent), per-item isolation, and a required shared context prepended to every assignment. With async.enabled=true, each spawn runs as an independent background agent with the normal idle/parked lifecycle; otherwise the call blocks for merged results. Disable to restore the flat single-spawn schema.",
+    "description": "Switch the task tool to its batch shape: one call carries { context, tasks[] } — one subagent per item, with an optional per-item agent (defaulting to the session spawn-policy agent), per-item isolation, and a required shared context prepended to every assignment. Nonblocking agents return job IDs; blocking agents return inline. Disable to restore the flat single-spawn schema.",
     "type": "boolean",
     "value": true
   },
@@ -2855,7 +2887,7 @@
     "value": 32
   },
   "task.maxEffort": {
-    "description": "Maximum reasoning effort allowed for the task tool's per-spawn effort hint or a per-call model. An explicit `:level` is clamped to the highest supported effort at or below this ceiling, and an omitted `:level` inherits the agent's thinking level capped at this value; cold revival re-applies the cap. Unset, `:inherit` and `:off` keep their existing meaning. A per-call model must support an effort at or below this ceiling; the default preserves the model's full range.",
+    "description": "Maximum reasoning effort allowed for the task tool's per-spawn effort hint or a per-call model. An explicit `:level` is clamped to the highest supported effort at or below this ceiling, and an omitted `:level` inherits the agent's thinking level capped at this value; cold revival re-applies the cap. Unset, `:inherit` and `:off` keep their existing meaning. A per-call model must support an effort at or below this ceiling; even `max` excludes persistent mode.",
     "type": "enum",
     "value": "max"
   },
@@ -2863,6 +2895,11 @@
     "description": "",
     "type": "record",
     "value": {}
+  },
+  "task.maxIdleAgents": {
+    "description": "How many finished subagents stay live in memory at once. Beyond this, the ones idle longest are parked to disk right away, even before their idle TTL; they are revived automatically when messaged or resumed. 0 removes the limit.",
+    "type": "number",
+    "value": 16
   },
   "task.maxRecursionDepth": {
     "description": "Subagent generations allowed, counting from this session: 0 disables subagents entirely, 1 lets this session spawn but not its subagents",
@@ -2878,6 +2915,11 @@
     "description": "Let subagents message peers and the main agent. Off, subagents get no peer roster and can only report through their final result",
     "type": "boolean",
     "value": true
+  },
+  "task.pendingJobs": {
+    "description": "What happens when a subagent finishes while background jobs it started are still running",
+    "type": "enum",
+    "value": "handoff"
   },
   "task.perCallModel": {
     "description": "Whether a subagent call may pick its model with one exact provider/model-id[@upstream][:level] selector. An @upstream pin is part of the model identity and is supported only by aggregators. Only models the configuration already routes to are accepted. Project settings can turn it off but not on, and never approve a model.",
@@ -3145,7 +3187,7 @@
       {
         "message": "Use the `write` or `edit` tool instead of writing or modifying workspace text files in `eval`.",
         "pattern": "(?:^|[^\\w.])write\\s*\\(|\\.\\s*write_(?:text|bytes)\\s*\\(|(?:^|[^\\w.])(?:io\\.)?open\\s*\\([^()\\n]*,\\s*(?:mode\\s*=\\s*)?(?:[\"'][waxWAX][^\"']*[\"']|[\"'][^\"']*\\+[^\"']*[\"'])|\\bBun\\.write\\s*\\(|\\b(?:writeFile|appendFile)(?:Sync)?\\s*\\(",
-        "question": "Is this code writing or modifying text files in the project or workspace that should be written with the write or edit tool (rather than writing to an internal URL such as out://, local://, or agent://, generating binary/plot/image data, or creating an isolated temporary test fixture)?",
+        "question": "Is this code writing or modifying text files in the project or workspace that should be written with the write or edit tool (rather than writing to an internal URL such as local:// or agent://, generating binary/plot/image data, or creating an isolated temporary test fixture)?",
         "suggestedTool": "write",
         "tools": [
           "eval"

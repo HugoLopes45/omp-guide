@@ -36,16 +36,18 @@ COMMANDS
   ps             List and control daemon-supervised background processes (logs, stop, kill, restart)
   read           Show what the read tool will return for a path, URL, or internal URI
   render         Draw a session's entire thread through the production transcript pipeline (with repaint timing)
+  render-system  Print the system prompt a fresh session in the current directory sends: settings, skills, rules, context files, extensions and MCP tools included
   say            Synthesize text with the local TTS engine and play it through the speakers
   search         Test web search providers
   secrets        List, add, remove, or rename encrypted named secrets
-  session        Hand a session to another machine (pack, unpack, moved) or check which sessions a running omp owns (lease)
+  session        Transfer, import, or check ownership of saved sessions
   setup          Run onboarding setup or install dependencies for optional features
   sh             Run a POSIX sh on the built-in shell engine (all arguments go to sh)
   share          Share a saved session via an encrypted link (same as /share)
   shell          Interactive shell console
   size-bench     Estimate model parameter count and memory profile using incompressible Wikidata facts and public-domain text memorization
   skill          Install, search, publish, and manage skills on the Skillshare registry (skills.omp.sh)
+  spot           Print the first 1 MiB of a file (or stdin) heat-tinted, ranking its nonblank lines together with Stencil Spotlight
   ssh            Manage SSH host configurations
   stats          View usage statistics and composer prediction acceptance
   stream         Broadcast local omp session screens and chat to your public live channel

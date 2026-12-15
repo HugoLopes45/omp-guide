@@ -29,6 +29,7 @@ FLAGS
       --restore=<value>                 Resume a session as --resume does, then go on with what its last process left unfinished (the interrupted turn and the subagents it was running)
       --from-claude                     Import a Claude Code session into OMP
       --from-codex                      Import a Codex session into OMP
+      --from-agy                        Import an Antigravity CLI (agy) session into OMP
       --session-dir=<value>             Directory for session storage and lookup
       --session-id=<value>              Open the session with this ID (a lowercase UUID), or start one under it
       --no-session                      Don't save session (ephemeral)
@@ -40,7 +41,7 @@ FLAGS
       --no-lsp                          Disable LSP tools, formatting, and diagnostics
       --no-pty                          Disable PTY-based interactive bash execution
       --tools=<value>                   Comma-separated built-in or extension tool names to enable (default: tools enabled in settings; see Built-in Tools)
-      --thinking=<value>                Set thinking level: off, minimal, low, medium, high, xhigh, max, auto
+      --thinking=<value>                Set thinking level: off, minimal, low, medium, high, xhigh, max, persistent, auto
       --service-tier=<value>            OpenAI service tier for this session (none omits service_tier)
       --hide-thinking                   Hide thinking blocks in TUI output (display only, does not disable model thinking)
       --advisor                         Enable the advisor runtime (passively reviews each turn and injects notes)
@@ -64,6 +65,8 @@ FLAGS
       --no-ui                           With --mode rpc or rpc-ui: run extensions headless (rpc-ui tool UI remains enabled)
       --print-thoughts                  Include thinking blocks in print mode text output
       --max-time=<value>                Stop the session after this duration (e.g., 600, 10m, 1h)
+      --output-schema=<value>           Headless runs only: end the run with a yield whose data matches this schema (JTD or JSON Schema), inline JSON or a file path; adds the yield tool, also under --no-tools
+      --output-schema-mode=<value>      With --output-schema: strict (default) fails a result that violates the schema (exit 4); permissive accepts data the yield tool let through after its retries, and warns
       --warn-cost=<value>               Warn once when the session's spend, subagents included, reaches this many USD
       --max-cost=<value>                Stop sending model requests once the session's spend reaches this many USD; requests already in flight can finish past it (print mode exits 3)
       --auto-approve                    Auto-approve all tool calls (skip approval prompts)
